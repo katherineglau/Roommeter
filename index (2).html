@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Roommeter</title>
+<meta name="description" content="Find the student rental that fits you best. Compare places in Waterloo Region by real monthly cost, commute and features, each with a score out of 100.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111318);--ink:light-dark(#16181d,#f3f4f6);--soft:light-dark(#5c626d,#a9afbb);--line:light-dark(#dcdfe4,#343842);--sky:light-dark(#cfe6f7,#17293a);--field:light-dark(#fff,#1b1f27);--pale:light-dark(#f3f4f6,#1b1e25);--blue:light-dark(#1f57d6,#86abff);--onblue:light-dark(#fff,#0d1530);--warn:light-dark(#a53a12,#ffab87)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:700;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,4.4vw,44px)}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.note{color:var(--soft);font-size:14px;max-width:68ch}
+.pill{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--pale);font-weight:600;font-size:15px}
+.pill.main{background:var(--blue);color:var(--onblue)}
+.link{background:none;border:0;padding:10px 4px;min-height:44px;color:var(--blue);font-weight:600;font-size:15px;text-decoration:none;display:inline-block}
+.link:hover{text-decoration:underline}
+
+.top{background:var(--sky);padding-block:clamp(28px,5vw,60px);text-align:center}
+.top h1{font-size:clamp(46px,7.5vw,84px);line-height:1;letter-spacing:-.035em}.top .tag{max-width:46ch;margin:14px auto 0;font-size:clamp(17px,1.7vw,20px);line-height:1.45;text-wrap:balance}.top h2{margin-top:clamp(28px,4vw,44px);font-size:clamp(24px,3vw,32px)}
+.top .campus{display:block}
+.schools{border:0;padding:0;margin:8px 0 0}.schools legend{padding:0 0 12px;margin:0 auto;color:var(--ink)}
+#school{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#school label{position:relative}#school input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#school span{display:grid;place-items:center;min-height:56px;padding:8px 26px;border-radius:18px;background:var(--field);font-size:clamp(17px,2vw,21px);font-weight:600}
+#school input:checked+span{background:var(--blue);color:var(--onblue)}
+#school input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+.top .campus{margin-top:18px;font-weight:600}
+#campus{display:block;margin:6px auto 0;width:min(100%,420px);min-height:48px;border:0;border-radius:12px;background:var(--field);padding:0 14px;font-weight:500}
+.top .note{margin:12px auto 0;color:var(--ink)}
+
+.prefs{padding-block:clamp(28px,4vw,52px)}
+.prefs h2{font-size:clamp(24px,3vw,32px)}
+#sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 32px;margin-top:20px}
+#sliders label{display:block;font-weight:600}
+#sliders span{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#sliders output{font-weight:400;font-size:14px;color:var(--soft)}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--blue)}
+.limits{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:20px;align-items:end}
+.limits label,.limits fieldset{font-weight:600;font-size:15px;border:0;padding:0;margin:0}
+.limits legend{padding:0}
+.box{display:flex;align-items:center;gap:6px;margin-top:6px;background:var(--pale);border-radius:12px;padding:0 14px;height:46px;width:190px;font-weight:400}
+.box input{width:100%;border:0;background:none;font-size:18px;font-weight:600;outline-offset:6px}
+.seg{display:flex;margin-top:6px;background:var(--pale);border-radius:12px;padding:3px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;height:40px;padding:0 18px;border-radius:10px}
+.seg input:checked+span{background:var(--blue);color:var(--onblue)}
+.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+
+.util{margin-top:16px}.util summary{cursor:pointer;color:var(--blue);font-weight:600;padding:10px 0}
+.you strong{display:block;font-size:clamp(28px,3.2vw,40px);line-height:1.1;letter-spacing:-.02em;color:var(--blue)}.you{background:var(--pale);border-radius:18px;padding:14px 8px;margin-top:6px}
+.head{border-top:1px solid var(--line);padding-top:clamp(28px,4vw,56px);text-align:center}
+.head .note{margin:12px auto 0}
+.acts{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+#stick{position:sticky;top:0;z-index:5;height:0}
+#stick>div{background:var(--bg);border-bottom:1px solid var(--line);opacity:0;visibility:hidden;transition:opacity .2s}
+#stick.on>div{opacity:1;visibility:visible}
+#stickin{overflow:hidden}
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(clamp(152px,42vw,240px),1fr)) var(--plus);column-gap:clamp(12px,2.4vw,32px)}
+#stick .cols{padding-block:10px;text-align:center;font-size:14px;line-height:1.25}
+#stick b{display:block;font-size:20px}
+#scroller{overflow-x:auto;padding-bottom:12px}
+.cell{padding-block:8px;text-align:center}
+.pic svg{display:block;width:100%;height:clamp(130px,20vw,210px)}
+.cell input:not([type=checkbox]),.cell select{width:100%;border:0;border-radius:10px;background:transparent;text-align:center;min-height:44px;padding:6px}
+.cell .addr:hover,.cell .addr:focus,.cell input:hover,.cell select:hover,.cell input:focus,.cell select:focus{background:var(--pale)}
+.cell select{appearance:none;cursor:pointer;text-align-last:center;font-weight:600;padding-inline:20px;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(-45deg,transparent 50%,var(--soft) 50%);background-size:5px 5px;background-position:calc(100% - 11px) 52%,calc(100% - 6px) 52%;background-repeat:no-repeat}
+.cell option{background:var(--field);color:var(--ink)}
+.cell .addr{display:block;width:100%;height:3.4em;border:0;border-radius:10px;background:transparent;text-align:center;resize:none;padding:6px;line-height:1.25;font-weight:700;font-size:clamp(16px,1.8vw,20px)}
+.cell .mu{text-decoration:underline dotted var(--soft);text-underline-offset:5px}
+.small{font-size:14px;color:var(--soft);line-height:1.35}
+.type select{font-weight:400;font-size:16px;color:var(--soft)}
+.sec{grid-column:1/-1;border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.sec div{position:sticky;left:0;width:min(100%,calc(100vw - 2*max(16px,4vw)));max-width:1176px}
+.sec h3{font-size:22px;line-height:1.2}
+.gauge svg{display:block;width:min(100%,220px);margin:auto}
+.gauge strong{display:block;font-size:44px;line-height:1;letter-spacing:-.03em;margin-top:4px}
+.gauge b{display:block;margin-top:4px}
+.needle{transform-origin:100px 100px;transition:transform .35s}
+.fill{transition:stroke-dasharray .35s}
+.big{display:flex;justify-content:center;align-items:baseline;gap:2px}
+.big input:not([type=checkbox]){width:4.1em;font-size:clamp(26px,3vw,36px);font-weight:700;letter-spacing:-.02em;padding:0 4px}
+.big .tm{width:2.6em!important}
+@supports(field-sizing:content){.big input:not([type=checkbox]),.big .tm{field-sizing:content;width:auto!important;min-width:1.4em}}
+.times>div{padding-block:6px}
+.times .on{color:var(--blue)}
+.times .small{display:block}
+.stale{color:var(--warn);font-size:14px;line-height:1.35}
+.bars{display:flex;justify-content:center;gap:5px;height:30px;align-items:end}
+.bars i{width:12px;border-radius:3px;background:var(--line)}.bars i.on{background:var(--blue)}
+.near{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.near label{position:relative}
+.near input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.near span{display:grid;place-items:center;min-height:44px;padding:0 13px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--soft)}
+.near input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.near input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.feat{border-top:1px solid var(--line)}
+.feat .small{display:block}
+.adds{grid-row:1/span 3;align-self:center;display:grid;gap:12px}.adds .pill{padding-inline:10px}#narrow{display:none}
+.add{border:2px dashed var(--line);background:none;border-radius:22px;height:clamp(210px,30vw,290px);font-weight:600;color:var(--blue);padding:8px}
+.add i{display:block;font-style:normal;font-size:44px;line-height:1;font-weight:400}
+
+.how{background:var(--sky);margin-top:clamp(36px,5vw,72px);padding-block:clamp(32px,5vw,68px)}
+.howg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px clamp(28px,5vw,72px);margin-top:24px}
+.howg ul{margin:14px 0 0;padding-left:20px;display:grid;gap:8px}
+.work{background:var(--field);border-radius:22px;padding:clamp(16px,2.6vw,30px)}
+.work select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 12px;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--soft);font-size:13px;line-height:1.25;vertical-align:bottom}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+#sum{margin-top:16px;font-size:18px;font-weight:600}
+.real{padding-block:clamp(32px,5vw,64px)}
+.real>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px 40px;margin-top:20px}
+.real a{color:var(--blue)}.real h3{font-size:19px;margin-bottom:6px}
+
+.picks{border:0;padding:0;margin:14px 0}.picks .near{justify-content:flex-start;margin-top:6px}.picks .near span{padding-block:6px}
+#llink{display:block;width:100%;min-height:46px;margin:6px 0 10px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+#found>div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding-block:8px}#found input,#found select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}#found p{grid-column:2;overflow-wrap:anywhere}#found .near{grid-column:2;justify-content:flex-start}#found .near input{min-height:0}
+#msg,#ltext{display:block;width:100%;margin:6px 0 10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);line-height:1.45;resize:vertical}
+dialog{border:0;border-radius:26px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--field);color:var(--ink);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#0b1220a6}
+.dpic{background:var(--sky);padding:18px 20px 0}.dpic svg{display:block;width:100%;height:150px}
+.dbody{padding:20px clamp(16px,4vw,28px) 24px}
+.dbody h2{font-size:26px}
+.trip{display:grid;grid-template-columns:4.6em 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-block:8px}
+.trip .box{margin:0;width:auto;max-width:130px}
+@media(max-width:760px){#narrow{display:block}.howg{grid-template-columns:minmax(0,1fr)}#sliders{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}#sliders span{display:block}#sliders output{display:block}}
+@media(max-width:600px){.cell .addr{height:4.7em}}
+@media(max-width:480px){.trip{grid-template-columns:4em 1fr}.trip a{grid-column:2;padding-top:0}}
+#boot{padding-block:clamp(48px,9vw,110px);text-align:center}#boot h2{font-size:clamp(24px,3vw,32px)}#boot p{margin:12px auto 0}#boot .pill{margin-top:20px}
+#track{width:min(320px,80%);height:8px;margin:24px auto 0;border-radius:99px;background:var(--line);overflow:hidden}#track i{display:block;height:100%;width:0;border-radius:99px;background:var(--blue);transition:width .6s}
+#why{overflow-wrap:anywhere}
+.waiting .prefs,.waiting .head,.waiting main,.waiting .how,.waiting .real,.waiting #stick,.waiting .schools,.waiting .top .campus,.waiting #where,.waiting .top h2{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body class="waiting">
+
+<header class="top"><div class="wrap">
+<h1>Roommeter</h1>
+<p class="tag">Find the student rental that fits you best. Compare places in Waterloo Region by real monthly cost, commute and features, each with a score out of 100.</p>
+<h2>Where do you study?</h2>
+<fieldset class="schools"><legend class="note">Waterloo Region schools</legend><div id="school"></div></fieldset>
+<label class="campus" for="campus">Campus<select id="campus"></select></label>
+<p class="note" id="where"></p>
+</div></header>
+<section id="boot" class="wrap"><h2 id="boott" role="status">Starting the Python scoring</h2><p class="note" id="bootp">The scores come from a Python notebook, so the page loads Python first. The first visit takes the longest.</p><div id="track"><i id="fillbar"></i></div><p class="note" id="why" hidden></p><button class="pill main" id="again" hidden>Try again</button></section>
+
+<section class="prefs wrap">
+<h2>What matters to you?</h2>
+<div id="sliders"></div>
+<div class="limits">
+<label for="target">Target monthly cost, all in<span class="box">$<input id="target" inputmode="numeric" maxlength="5"></span></label>
+<label for="limit">Longest trip you'd accept<span class="box"><input id="limit" inputmode="numeric" maxlength="3">min</span></label>
+<fieldset><legend>How you'd usually get there</legend><div class="seg" id="mode"></div></fieldset>
+<fieldset><legend>Which you'd rather have</legend><div class="seg" id="want"></div></fieldset>
+</div>
+<details class="util"><summary>Change the utility estimates</summary><p class="note">Monthly cost for a whole home, split between everyone living there. Estimates for Kitchener and Waterloo, so replace them if a landlord gives you real bills.</p><div class="limits" id="util"></div></details>
+</section>
+
+<section class="head wrap">
+<h2 id="winner" aria-live="polite"></h2>
+<p class="note" id="mulegend">The starting places and settings come from an Excel workbook. Change anything you like.</p>
+<div class="acts"><button class="pill main fromlist" id="narrow">Add from a listing</button><button class="pill" id="share">Share with a roommate</button><button class="pill" id="fresh">Start with my own places</button><button class="pill" id="examples">Bring back the starting places</button><button class="pill" id="undo" hidden>Undo</button></div>
+</section>
+<div id="stick" aria-hidden="true"><div><div class="wrap"><div id="stickin"><div class="cols" id="stickcols"></div></div></div></div></div>
+<main class="wrap"><div id="scroller" tabindex="0" role="region" aria-label="Places side by side"><div class="cols" id="grid"></div></div></main>
+
+<section class="how"><div class="wrap">
+<h2>How the score is worked out</h2>
+<div class="howg">
+<div>
+<p>It is a weighted average, the same idea as a course grade where the final exam counts more than a quiz.</p>
+<ul>
+<li>Each thing gets 0 to 100 points.</li>
+<li>Your slider sets how many times it counts: 0, 1, 2 or 3.</li>
+<li>Multiply points by importance, add them up, then divide by the total importance.</li>
+<li>Anything left blank is skipped, not counted as zero.</li>
+</ul>
+<p style="margin-top:14px">The scores on this page are worked out in Python, by <a style="color:var(--blue)" href="housing_score.ipynb" download>this notebook</a>. The starting places come from <a style="color:var(--blue)" href="housing.xlsx" download>this Excel workbook</a>.</p>
+<h3 style="margin-top:24px">How points are given</h3>
+<ul>
+<li><b>Price:</b> your monthly cost, 100 at or under your target. Every 1% over loses 2 points, so 50% over gets 0.</li>
+<li><b>Commute:</b> 100 for 10 minutes or less, falling evenly to 0 at your longest trip.</li>
+<li><b>Location:</b> the share of the six nearby things it has.</li>
+<li><b>Noise:</b> quiet 100, moderate 70, lively 35, loud 0.</li>
+<li><b>Laundry:</b> in suite 100, shared 50, none 0.</li>
+<li><b>Furnishing:</b> 100 if it matches what you'd rather have, otherwise 0.</li>
+<li><b>Everything else:</b> yes 100, no 0.</li>
+</ul>
+<p class="note" style="margin-top:16px;color:var(--ink)">These point rules are choices, not facts.</p>
+</div>
+<div class="work">
+<label for="pick"><b>See the arithmetic for</b></label>
+<select id="pick" style="margin-top:8px"></select>
+<div id="calc"></div><p id="sum"></p>
+</div></div></div></section>
+
+<section class="real wrap">
+<h2>Where the numbers come from</h2>
+<div>
+<div><h3>Travel times</h3><p>You type these in. Open a place's map window, follow the Google Maps link for each trip and copy the minutes. The starting places use the times in the workbook.</p></div>
+<div><h3>Rent and utilities</h3><p>A whole-place rent is divided by everyone living there. A one-room rent is not. If electricity or water isn't included, or you aren't sure, your share of an estimate is added.</p><p style="margin-top:10px">A home is assumed to use 250 kWh of electricity a month plus 200 per person, and 5 cubic metres of water per person. Prices are midpoints of <a href="https://enovapower.com/my-account/electricity-rates/">Enova Power</a> electricity rates and of the <a href="https://www.waterloo.ca/water-and-tax-billing/water-billing/check-water-stormwater-and-wastewater-rates/">Waterloo</a> and <a href="https://www.kitchener.ca/taxes-utilities-and-finance/utilities/utility-rates/">Kitchener</a> water rates, checked December 2026. Cambridge may differ, and electric heating would cost more.</p></div>
+<div><h3>Noise</h3><p>This is your own impression, from a visit or from asking a current tenant. It isn't a measurement.</p></div>
+<div><h3>Your privacy</h3><p>What you enter is saved in this browser only. An address goes to Google only when you open one of the map links. Listing text you paste is read on your device and isn't sent anywhere. The Python scoring runs in your browser too.</p></div>
+</div></section>
+
+<dialog id="map" aria-labelledby="mapt"><div class="dpic" id="mappic"></div><div class="dbody" id="mapb"></div></dialog>
+
+<dialog id="read" aria-labelledby="readt"><div class="dbody">
+<h2 id="readt">Add from a listing</h2>
+<div id="paste">
+<p style="margin-top:8px">Open the listing, select all its text, copy it and paste it here. The page picks out the details, and you check them before anything is added.</p>
+<label for="ltext"><b>Listing text</b></label><textarea id="ltext" rows="5" placeholder="Paste the description, price and features"></textarea>
+<label for="llink"><b>Link to the listing</b> (optional)</label><input id="llink" type="url" inputmode="url" placeholder="https://">
+<p class="note">The link is saved so you can find the listing again. This page can't open it for you. The text is read on your device and isn't sent anywhere.</p>
+</div>
+<div id="check" hidden><p style="margin-top:8px" id="cnote"></p><div id="found"></div></div>
+<p id="rstat" role="status" style="margin-top:10px;font-weight:600"></p>
+<div class="acts" style="justify-content:flex-start"><button class="pill main" id="doread">Read listing</button><button class="pill" id="byhand">Fill it in myself</button><button class="pill main" id="doadd" hidden>Add this place</button><button class="pill" id="reback" hidden>Back to the text</button><button class="pill" id="rclose">Close</button></div>
+</div></dialog>
+
+<dialog id="send" aria-labelledby="sendt"><div class="dbody">
+<h2 id="sendt">Share with a roommate</h2>
+<p style="margin-top:8px">Pick the places, edit the message, then copy it into a text or chat.</p>
+<fieldset class="picks"><legend class="note">Places to include</legend><div class="near" id="sendp"></div></fieldset>
+<label for="msg"><b>Message</b></label><textarea id="msg" rows="12"></textarea>
+<p class="note">Your target cost isn't included. Nothing is sent until you send it yourself.</p>
+<div class="acts" style="justify-content:flex-start"><button class="pill main" id="copy">Copy message</button><button class="pill" id="native" hidden>Send with an app</button><button class="pill" id="sendx">Close</button></div>
+<p id="sent" role="status" style="margin-top:10px;font-weight:600"></p>
+</div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CRIT=[['price','Price'],['commute','Commute time'],['near','Location'],['noise','Low noise'],['laundry','Laundry'],['dish','Dishwasher'],['net','Internet included'],['furn','Furnishing'],['ac','Air conditioning']];
+const WORD=['Skip','Nice to have','Important','Essential'];
+const MODES=[['walk','Walk','walking'],['bus','Transit','transit'],['car','Drive','driving']];
+const NEAR=['Groceries','Transit stop','Pharmacy','Gym','Cafés','Park'];
+const NOISE=[['quiet','Quiet',100],['moderate','Moderate',70],['lively','Lively',35],['loud','Loud',0]];
+const COVER=[['unit','Whole place'],['room','One room']],INC=[['yes','Included'],['no','Not included']];
+// Estimated monthly utilities for a whole home: a base amount plus an amount per person
+const UTIL={eb:65,ep:26,wb:22,wp:32};
+const YN=[['yes','Yes'],['no','No']];
+const FEAT=[['laundry','Laundry',[['suite','In suite'],['shared','Shared'],['none','None']]],['dish','Dishwasher',YN],['net','Internet included',YN],['furn','Furnishing',[['yes','Furnished'],['no','Unfurnished']]],['ac','Air conditioning',YN]];
+const TYPES=[['tower','Tower'],['walkup','Low-rise'],['house','House']];
+const KEY='roommeter-python-v1',MAX=6;
+// school, campus name, destination sent to Google Maps, rough lat/lng (used only for the example guesses)
+const CAMPUS=[
+['University of Waterloo','Main campus, Waterloo','University of Waterloo, 200 University Ave W, Waterloo, ON',43.4723,-80.5449],
+['University of Waterloo','Health Sciences, Kitchener','University of Waterloo Health Sciences Campus, 10 Victoria St S, Kitchener, ON',43.4527,-80.4985],
+['University of Waterloo','Architecture, Cambridge','University of Waterloo School of Architecture, 7 Melville St S, Cambridge, ON',43.3585,-80.3168],
+['Laurier','Waterloo campus','Wilfrid Laurier University, 75 University Ave W, Waterloo, ON',43.4738,-80.5275],
+['Laurier','Social Work, Kitchener','Lyle S. Hallman Faculty of Social Work, Wilfrid Laurier University, Kitchener, ON',43.4535,-80.4955],
+['Conestoga College','Doon, Kitchener','Conestoga College, 299 Doon Valley Dr, Kitchener, ON',43.3895,-80.4045],
+['Conestoga College','Waterloo campus','Conestoga College, 108 University Ave E, Waterloo, ON',43.4795,-80.518],
+['Conestoga College','Fountain Street, Cambridge','Conestoga College, 850 Fountain St S, Cambridge, ON',43.392,-80.388],
+['Conestoga College','Skilled Trades, Cambridge','Conestoga College, 25 Reuter Dr, Cambridge, ON',43.4185,-80.348]];
+const campus=()=>CAMPUS.find(c=>c[2]===S.uni)||CAMPUS[0];
+const blank=()=>({id:'p'+Math.random().toString(36).slice(2,8),addr:'',link:'',type:'tower',rent:'',cover:'unit',people:'',water:'',t:{walk:{v:'',f:''},bus:{v:'',f:''},car:{v:'',f:''}},noise:'',near:null,laundry:'',power:'',dish:'',net:'',furn:'',ac:'',mu:[]});
+// The notebook reads the workbook, then these turn its words into the page's own
+const lowr=v=>String(v??'').trim().toLowerCase(),text=v=>v===null||v===undefined?'':String(v);
+const code=(list,v)=>list.find(o=>o[1].toLowerCase()===lowr(v))?.[0]??'';
+const SCHOOLS=[[/health/,1],[/architecture/,2],[/social/,4],[/laurier/,3],[/conestoga.*doon/,5],[/conestoga.*fountain/,7],[/conestoga.*trades/,8],[/conestoga/,6]];
+const THING={price:'price',commute:'commute',near:'location',noise:'noise',laundry:'laundry',dish:'dishwasher',net:'internet',furn:'furnishing',ac:'ac'};
+const TRIP={walk:'walk',bus:'transit',car:'drive'};
+let book;
+const sample=()=>{const{settings:t,importance:w,places,campus:cn}=book,uni=CAMPUS[SCHOOLS.find(x=>x[0].test(lowr(cn)))?.[1]??0][2];
+ return{v:3,uni,target:text(t.target),limit:text(t.longest_trip),mode:Object.keys(TRIP).find(k=>TRIP[k]===lowr(t.trip))||'bus',want:code(FEAT[3][2],t.furnishing)||'yes',
+ util:{eb:text(t.elec_base),ep:text(t.elec_person),wb:text(t.water_base),wp:text(t.water_person)},
+ w:Object.fromEntries(CRIT.map(([k])=>[k,Math.max(0,Math.min(3,Math.round(+w[THING[k]]||0)))])),
+ places:places.map((p,i)=>{const addr=text(p.name),f=uni+'|'+addr.trim();
+  return{...blank(),id:'wb'+(i+1),wb:1,addr,type:/tower/i.test(addr)?'tower':'house',rent:text(p.rent),cover:code(COVER,p.covers)||'unit',people:text(p.people),power:code(INC,p.electricity),water:code(INC,p.water),
+  t:Object.fromEntries(MODES.map(([m])=>[m,{v:text(p[TRIP[m]]),f}])),noise:code(NOISE,p.noise),nearN:p.nearby,laundry:code(FEAT[0][2],p.laundry),dish:code(YN,p.dishwasher),net:code(YN,p.internet),furn:code(FEAT[3][2],p.furnishing),ac:code(YN,p.ac)}})}};
+const okState=s=>s&&Array.isArray(s.places)&&s.places.length&&s.w&&s.places.every(p=>p&&p.t&&p.t.walk&&p.t.bus&&p.t.car&&Array.isArray(p.mu));
+let S,before=null;
+// Saved only once something has been changed, so an updated workbook shows up for everyone else
+const save=()=>{try{const now=JSON.stringify(S);now===JSON.stringify(sample())?localStorage.removeItem(KEY):localStorage.setItem(KEY,now)}catch{}};
+const num=v=>{const n=parseFloat(String(v).replace(/[^\d.]/g,''));return isFinite(n)?n:null};
+const stamp=p=>S.uni.trim()+'|'+p.addr.trim();
+const stale=(p,m)=>p.t[m].v!==''&&p.t[m].f!==stamp(p);
+const label=p=>p.addr.split(',')[0].trim()||'Place '+(S.places.indexOf(p)+1);
+const limit=()=>Math.max(15,num(S.limit)??45);
+
+// Every cost, point and score below comes from the notebook's own cost(), points() and score().
+// There is no JavaScript scoring to fall back on: if Python fails, the page says so and shows no scores.
+let askPython=null;const known=new Map();
+const word=(list,v)=>list.find(o=>o[0]===v)?.[1]??null;
+function python(p){
+ const t=m=>stale(p,m)?null:num(p.t[m].v),n=num(p.people),u=k=>num(S.util[k])??0;
+ const ask=JSON.stringify({settings:{target:num(S.target)||null,longest_trip:limit(),trip:TRIP[S.mode],furnishing:word(FEAT[3][2],S.want),elec_base:u('eb'),elec_person:u('ep'),water_base:u('wb'),water_person:u('wp')},
+  importance:Object.fromEntries(CRIT.map(([k])=>[THING[k],S.w[k]])),
+  place:{name:p.addr,rent:num(p.rent),covers:word(COVER,p.cover),people:n===null?null:Math.max(1,n),electricity:word(INC,p.power),water:word(INC,p.water),walk:t('walk'),transit:t('bus'),drive:t('car'),nearby:p.near?p.near.length:p.nearN??null,
+   noise:word(NOISE,p.noise),laundry:word(FEAT[0][2],p.laundry),dishwasher:word(YN,p.dish),internet:word(YN,p.net),furnishing:word(FEAT[3][2],p.furn),ac:word(YN,p.ac)}});
+ if(!known.has(ask)){if(known.size>400)known.clear();
+  try{known.set(ask,JSON.parse(askPython(ask)))}catch(e){failed('The Python scoring stopped',e);throw e}}
+ return known.get(ask)}
+const cost=p=>python(p).cost;
+function score(p){const got=python(p);
+ const rows=CRIT.filter(c=>S.w[c[0]]>0).map(([k,n])=>({k,n,w:S.w[k],pt:got.points[THING[k]]})),used=rows.filter(r=>r.pt!==null);
+ return{rows,used,tw:used.reduce((a,r)=>a+r.w,0),sum:used.reduce((a,r)=>a+r.w*r.pt,0),val:got.score}}
+const verdict=v=>v===null?'Not enough yet':v>=80?'Great fit':v>=60?'Good fit':v>=40?'Some trade-offs':'Poor fit';
+
+function building(type){
+ const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}"/>`;let s='';
+ const ground='<ellipse cx="120" cy="188" rx="104" ry="8" fill="#1b2a3a" opacity=".16"/>';
+ const tree=(x,y,r)=>R(x-2.5,y,5,188-y,'#6b4a35')+`<circle cx="${x}" cy="${y}" r="${r}" fill="#3f8b5b"/><path d="M${x} ${y-r}a${r} ${r} 0 0 1 0 ${2*r}a${r*1.4} ${r*1.4} 0 0 0 0 ${-2*r}" fill="#2c6c45"/>`;
+ if(type==='tower'){s=R(74,14,92,174,'#4d8fd1')+R(138,14,28,174,'#356fad')+R(86,6,40,8,'#356fad');
+  for(let y=0;y<8;y++){for(let x=0;x<3;x++)s+=R(82+x*18,24+y*18,12,11,(x+y*2)%5===1?'#ffd98a':'#d8edfb',1);s+=R(145,24+y*18,14,11,y%3===1?'#ffd98a':'#a9cdeb',1)+R(74,37+y*18,64,2.5,'#eaf5fd')}
+  s+=R(96,168,24,20,'#17324d',2)+R(90,164,36,4,'#eaf5fd')+tree(48,158,17)+tree(190,166,13)}
+ else if(type==='walkup'){s=R(40,62,160,126,'#cf6448')+R(168,62,32,126,'#ab4b33')+R(34,54,172,10,'#f0dcc7',2);
+  for(let y=0;y<3;y++)for(let x=0;x<4;x++){if(y===2&&x===1)continue;const X=52+x*36+(x===3?14:0)-(x===3?4:0),Y=74+y*38;s+=R(X,Y,20,24,(x+y)%4===2?'#ffd98a':'#dff0f8',1)+R(X-2,Y+24,24,3,'#f0dcc7')+R(X+9,Y,2,24,'#fff')}
+  s+=R(86,146,26,42,'#28405a',2)+`<circle cx="106" cy="168" r="1.8" fill="#ffd98a"/>`+R(80,184,38,5,'#f0dcc7')+tree(22,164,13)+tree(220,160,15)}
+ else{s=R(62,96,116,92,'#f3c65f')+R(148,96,30,92,'#d9a43c')+R(150,44,14,34,'#a3513a')+`<path d="M48 100L120 40L192 100Z" fill="#33526f"/><path d="M120 40L192 100H150Z" fill="#243d55"/>`+R(108,68,24,20,'#ffe6a8',12)+R(74,112,28,26,'#dff0f8',2)+R(87,112,2,26,'#fff')+R(154,112,18,26,'#c9e2ef',2)+R(112,132,26,56,'#b5432f',2)+`<circle cx="132" cy="162" r="2" fill="#ffe6a8"/>`+R(104,184,42,5,'#e9e3d8')+R(74,150,28,22,'#dff0f8',2)+tree(32,154,18)+tree(206,168,12)}
+ return `<svg viewBox="0 0 240 198" aria-hidden="true">${ground}${s}</svg>`}
+
+function gaugeSvg(id){let t='';for(let i=0;i<=20;i++){const a=Math.PI*(1-i/20),l=i%5?5:10,c=Math.cos(a),s=-Math.sin(a);t+=`<line x1="${100+66*c}" y1="${100+66*s}" x2="${100+(66-l)*c}" y2="${100+(66-l)*s}" stroke="var(--soft)" stroke-width="${i%5?1:2}"/>`}
+ return `<svg viewBox="0 0 200 112" aria-hidden="true"><path d="M18 100A82 82 0 0 1 182 100" fill="none" stroke="var(--line)" stroke-width="15" pathLength="100"/><path class="fill" id="${id}-f" d="M18 100A82 82 0 0 1 182 100" fill="none" stroke="var(--blue)" stroke-width="15" pathLength="100" stroke-dasharray="0 200"/>${t}<g class="needle" id="${id}-n"><path d="M96.5 100L100 36L103.5 100Z" fill="var(--ink)"/></g><circle cx="100" cy="100" r="8" fill="var(--ink)"/><circle cx="100" cy="100" r="3" fill="var(--bg)"/></svg>`}
+
+// Only real web addresses become links
+const web=u=>{try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:''}catch{return''}};
+const mu=(p,k)=>p.mu.includes(k)?' mu':'';
+const opts=(list,v)=>`<option value="">Not sure</option>`+list.map(o=>`<option value="${o[0]}"${o[0]===v?' selected':''}>${o[1]}</option>`).join('');
+function render(){
+ const P=S.places,n=P.length,can=n<MAX,row=f=>P.map((p,i)=>`<div class="cell" style="grid-column:${i+1}" data-p="${p.id}">${f(p,esc(label(p)))}</div>`).join('');
+ const sec=(h,t)=>`<div class="sec"><div><h3>${h}</h3>${t?`<p class="note">${t}</p>`:''}</div></div>`;
+ for(const e of[$('grid'),$('stickcols')]){e.style.setProperty('--n',n);e.style.setProperty('--plus',can?'clamp(96px,14vw,150px)':'0px')}
+ $('grid').innerHTML=
+ row((p,l)=>`<div class="pic">${building(p.type)}</div><textarea class="addr" rows="2" id="${p.id}-addr" data-k="addr" placeholder="Type an address" aria-label="Address of ${l}">${esc(p.addr)}</textarea><div class="type"><select id="${p.id}-type" data-k="type" aria-label="Building type of ${l}">${TYPES.map(o=>`<option value="${o[0]}"${o[0]===p.type?' selected':''}>${o[1]}</option>`).join('')}</select></div>`)
+ +(can?`<div class="adds" style="grid-column:${n+1}"><button class="add" id="add"><i>+</i>Add a place</button><button class="pill main fromlist">Add from a listing</button></div>`:'')
+ +row((p,l)=>`<div class="gauge">${gaugeSvg(p.id)}<strong id="${p.id}-v"></strong><b id="${p.id}-w"></b><p class="small" id="${p.id}-y"></p></div>`)
+ +row((p,l)=>`<button class="pill" data-a="map">See on map</button><br>${web(p.link)?`<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(web(p.link))}">View listing</a><br>`:''}<button class="link" data-a="del" aria-label="Remove ${l}"${n<2?' hidden':''}>Remove</button>`)
+ +sec('Price','What you would pay each month, with the rent split and utilities added.')
+ +row((p,l)=>`<div class="big">$<input id="${p.id}-rent" data-k="rent" class="${mu(p,'rent')}" inputmode="numeric" maxlength="6" placeholder="0" value="${esc(p.rent)}" aria-label="Monthly rent for ${l}"></div><span class="small">Listed rent</span><select id="${p.id}-cover" data-k="cover" class="${mu(p,'cover')}" aria-label="What the rent for ${l} covers">${COVER.map(o=>`<option value="${o[0]}"${o[0]===p.cover?' selected':''}>${o[1]}</option>`).join('')}</select>`)
+ +row((p,l)=>`<div class="feat" style="padding-top:12px"><div class="big"><input class="tm${mu(p,'people')}" id="${p.id}-people" data-k="people" inputmode="numeric" maxlength="2" placeholder="1" value="${esc(p.people)}" aria-label="People living at ${l}, including you"></div><span class="small">People living there, including you</span></div>`)
+ +[['power','Electricity'],['water','Water']].map(f=>row((p,l)=>`<div class="feat" style="padding-top:12px"><select id="${p.id}-${f[0]}" data-k="${f[0]}" class="${mu(p,f[0])}" aria-label="${f[1]}, ${l}">${opts(INC,p[f[0]])}</select><span class="small" id="${p.id}-${f[0]}e"></span></div>`)).join('')
+ +row(p=>`<div class="you"><strong id="${p.id}-c"></strong><span class="small">Your monthly cost</span><p class="small" id="${p.id}-pr"></p></div>`)
+ +sec('Getting to campus','Minutes one way. The highlighted trip is the one that counts in the score.')
+ +row((p,l)=>`<div class="times">${MODES.map(m=>`<div class="${m[0]===S.mode?'on':''}" data-m="${m[0]}"><div class="big"><input class="tm${mu(p,m[0])}" id="${p.id}-${m[0]}" data-k="${m[0]}" inputmode="numeric" maxlength="3" placeholder="–" value="${esc(p.t[m[0]].v)}" aria-label="${m[1]} minutes from ${l}">min</div><span class="small">${m[1]}</span></div>`).join('')}</div><div id="${p.id}-st" hidden><p class="stale">These times were for a different address or campus, so they aren't being counted.</p><button class="link" data-a="keep">They're still right</button></div>`)
+ +sec('Location','Tap what is within about a 10 minute walk.')
+ +row((p,l)=>`<div class="near" role="group" aria-label="Near ${l}">${NEAR.map((x,i)=>`<label><input type="checkbox" id="${p.id}-n${i}" data-near="${i}"${p.near?.includes(i)?' checked':''}><span>${x}</span></label>`).join('')}</div><p class="small" id="${p.id}-nn" style="margin-top:8px"${p.near||p.nearN==null?' hidden':''}>${p.nearN} of the 6, from the workbook. Tap which ones to replace that.</p>`)
+ +sec('Neighbourhood noise','Your impression, not a measurement.')
+ +row((p,l)=>`<div class="bars" id="${p.id}-b" aria-hidden="true">${[9,16,23,30].map(h=>`<i style="height:${h}px"></i>`).join('')}</div><select id="${p.id}-noise" data-k="noise" class="${mu(p,'noise')}" aria-label="Noise near ${l}">${opts(NOISE,p.noise)}</select>`)
+ +sec('Features','')
+ +FEAT.map(f=>row((p,l)=>`<div class="feat" style="padding-top:12px"><select id="${p.id}-${f[0]}" data-k="${f[0]}" class="${mu(p,f[0])}" aria-label="${f[1]}, ${l}">${opts(f[2],p[f[0]])}</select><span class="small">${f[1]}</span></div>`)).join('');
+ update()}
+
+function update(){
+ const all=S.places.map(p=>({p,s:score(p)}));
+ for(const{p,s}of all){const v=s.val;
+  $(p.id+'-f').style.strokeDasharray=`${v||0} 200`;
+  $(p.id+'-n').style.transform=`rotate(${-90+1.8*(v||0)}deg)`;
+  $(p.id+'-v').textContent=v===null?'–':v;$(p.id+'-w').textContent=verdict(v);
+  let y='Fill in the details below to get a score.';
+  if(v!==null){const o=[...s.used].sort((a,b)=>b.w*b.pt-a.w*a.pt),c=[...s.used].sort((a,b)=>b.w*(100-b.pt)-a.w*(100-a.pt));
+   const good=o[0].pt>=50?o[0].n.toLowerCase():'',bad=c[0].pt<100&&c[0]!==o[0]?c[0].n.toLowerCase():'';
+   y=[good&&`Helped most by ${good}.`,bad&&`Held back most by ${bad}.`,s.used.length<s.rows.length&&`Scored on ${s.used.length} of the ${s.rows.length} things you chose.`].filter(Boolean).join(' ')}
+  $(p.id+'-y').textContent=y;
+  const c=cost(p),t=num(S.target),d=c&&t?Math.round(c.total)-Math.round(t):null,m=x=>'$'+Math.round(x).toLocaleString('en-CA');
+  $(p.id+'-c').textContent=c?m(c.total):'–';
+  for(const[k,e,n]of[['power','elec','Electricity'],['water','water','Water']])$(p.id+'-'+k+'e').textContent=!c||p[k]==='yes'?n:`${n}, about ${m(c[e])} each${p[k]?'':', assumed extra'}`;
+  $(p.id+'-pr').textContent=d===null?'':d>0?`$${d.toLocaleString('en-CA')} over your target`:d<0?`$${(-d).toLocaleString('en-CA')} under your target`:'Right on your target';
+  $(p.id+'-st').hidden=!MODES.some(m=>stale(p,m[0]));
+  const lv=NOISE.findIndex(x=>x[0]===p.noise);[...$(p.id+'-b').children].forEach((e,i)=>e.classList.toggle('on',i<=lv));
+ }
+ $('stickcols').innerHTML=all.map(({p,s})=>`<div>${esc(label(p))}<b>${s.val??'–'}</b></div>`).join('');
+ const got=all.filter(a=>a.s.val!==null),top=Math.max(...got.map(a=>a.s.val)),w=got.filter(a=>a.s.val===top);
+ $('winner').textContent=!got.length?'Add a place to see how well it fits':S.places.length===1?`${label(w[0].p)} scores ${top} out of 100`:w.length>1?`${w.map(a=>label(a.p)).join(' and ')} tie at ${top}`:`${label(w[0].p)} fits you best`;
+ $('mulegend').hidden=!S.places.some(p=>p.wb);
+ const old=$('pick').value;$('pick').innerHTML=all.map(({p})=>`<option value="${p.id}">${esc(label(p))}</option>`).join('');
+ $('pick').value=S.places.some(p=>p.id===old)?old:(w[0]?.p||S.places[0]).id;
+ calc();save()}
+function calc(){
+ const p=S.places.find(p=>p.id===$('pick').value);if(!p)return;const s=score(p),f=x=>(Math.round(x*10)/10).toLocaleString('en-CA');
+ $('calc').innerHTML=`<table><thead><tr><th>What matters</th><th>Points</th><th>Importance</th><th>Points × importance</th></tr></thead><tbody>${s.rows.map(r=>`<tr><td>${r.n}</td><td>${r.pt===null?'blank':f(r.pt)}</td><td>${r.pt===null?'skipped':r.w}</td><td>${r.pt===null?'':f(r.pt*r.w)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${s.tw}</b></td><td><b>${f(s.sum)}</b></td></tr></tbody></table>`;
+ $('sum').textContent=s.val===null?'Nothing to add up yet.':`${f(s.sum)} ÷ ${s.tw} = ${s.val} out of 100`}
+
+function top3(){const c=campus();
+ $('school').innerHTML=[...new Set(CAMPUS.map(x=>x[0]))].map((n,i)=>`<label><input type="radio" name="school" id="school-${i}" value="${n}"${n===c[0]?' checked':''}><span>${n}</span></label>`).join('');
+ $('campus').innerHTML=CAMPUS.map((x,i)=>x[0]===c[0]?`<option value="${i}"${x===c?' selected':''}>${x[1]}</option>`:'').join('');
+ $('where').textContent='Trips are measured to '+c[2].replace(', ON','')+'.'}
+function controls(){
+ top3();$('target').value=S.target;
+ $('want').innerHTML=[['yes','Furnished'],['no','Unfurnished']].map(m=>`<label><input type="radio" name="want" id="want-${m[0]}" value="${m[0]}"${m[0]===S.want?' checked':''}><span>${m[1]}</span></label>`).join('');
+ $('util').innerHTML=UF.map(([k,n])=>`<label for="u-${k}">${n}<span class="box">$<input id="u-${k}" data-u="${k}" inputmode="decimal" maxlength="6" value="${esc(S.util[k])}"></span></label>`).join('');$('limit').value=S.limit;
+ $('sliders').innerHTML=CRIT.map(([k,n])=>`<label for="w-${k}"><span>${n}<output id="o-${k}">${WORD[S.w[k]]}</output></span><input type="range" min="0" max="3" step="1" id="w-${k}" data-w="${k}" value="${S.w[k]}" aria-valuetext="${WORD[S.w[k]]}"></label>`).join('');
+ $('mode').innerHTML=MODES.map(m=>`<label><input type="radio" name="mode" id="mode-${m[0]}" value="${m[0]}"${m[0]===S.mode?' checked':''}><span>${m[1]}</span></label>`).join('')}
+const UF=[['eb','Electricity, base'],['ep','Electricity, per person'],['wb','Water, base'],['wp','Water, per person']];
+$('want').onchange=e=>{S.want=e.target.value;update()};
+$('util').oninput=e=>{S.util[e.target.dataset.u]=e.target.value;update()};
+const all=()=>{controls();render()};
+const keepUndo=()=>{before=JSON.stringify(S);$('undo').hidden=false};
+const setTime=(p,m,v)=>{p.t[m]={v:v.replace(/\D/g,''),f:stamp(p)};p.mu=p.mu.filter(x=>x!==m)};
+
+const setCampus=c=>{S.uni=c[2];
+ top3();render()};
+$('school').onchange=e=>setCampus(CAMPUS.find(c=>c[0]===e.target.value));
+$('campus').onchange=e=>setCampus(CAMPUS[+e.target.value]);
+$('target').oninput=e=>{S.target=e.target.value;update()};
+$('limit').oninput=e=>{S.limit=e.target.value;update()};
+$('limit').onchange=e=>{S.limit=e.target.value=String(limit());update()};
+$('sliders').oninput=e=>{const k=e.target.dataset.w;S.w[k]=+e.target.value;$('o-'+k).textContent=WORD[S.w[k]];e.target.setAttribute('aria-valuetext',WORD[S.w[k]]);update()};
+$('mode').onchange=e=>{S.mode=e.target.value;document.querySelectorAll('.times [data-m]').forEach(d=>d.classList.toggle('on',d.dataset.m===S.mode));update()};
+$('pick').onchange=calc;
+$('grid').addEventListener('input',e=>{
+ const p=S.places.find(p=>p.id===e.target.closest('[data-p]')?.dataset.p);if(!p)return;const k=e.target.dataset.k;
+ if(e.target.dataset.near!==undefined){p.near=[...e.target.closest('.near').querySelectorAll('input:checked')].map(x=>+x.dataset.near);p.mu=p.mu.filter(x=>x!=='near');$(p.id+'-nn').hidden=true}
+ else if(p.t[k])setTime(p,k,e.target.value);
+ else{p[k]=e.target.value.replace(/\n/g,' ');p.mu=p.mu.filter(x=>x!==k)}
+ e.target.classList.remove('mu');
+ if(k==='type')e.target.closest('.cell').querySelector('.pic').innerHTML=building(p.type);
+ update()});
+$('grid').addEventListener('click',e=>{
+ if(e.target.closest('#add')){const p=blank();S.places.push(p);render();$(p.id+'-addr').focus();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const p=S.places.find(p=>p.id===b.closest('[data-p]').dataset.p),a=b.dataset.a;
+ if(a==='map')openMap(p);
+ if(a==='keep'){for(const m of MODES)p.t[m[0]].f=stamp(p);update()}
+ if(a==='del'){keepUndo();S.places=S.places.filter(x=>x!==p);render();$('undo').focus()}});
+$('fresh').onclick=()=>{keepUndo();S.places=[blank()];render();$(S.places[0].id+'-addr').focus()};
+$('examples').onclick=()=>{keepUndo();S=sample();all()};
+$('undo').onclick=()=>{if(before)S=JSON.parse(before);before=null;$('undo').hidden=true;all()};
+
+const where=a=>a.includes(',')?a:a+', Waterloo Region, ON';
+let open=null;
+function openMap(p){open=p;const has=p.addr.trim(),q=x=>encodeURIComponent(x===has?where(has):x),u=S.uni.trim();
+ $('mappic').innerHTML=building(p.type);
+ $('mapb').innerHTML=`<h2 id="mapt">${esc(p.addr.trim()||'No address yet')}</h2>`+(has?`<p><a class="link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${q(has)}">Open this location in Google Maps</a></p>`:'<p class="note">Type an address in its column first.</p>')
+ +(has&&u?`<p style="margin:6px 0 12px">To ${esc(u)}. Open each trip, then type the minutes Google shows.</p>`+MODES.map(m=>`<div class="trip"><b>${m[1]}</b><span class="box"><input id="d-${m[0]}" data-m="${m[0]}" inputmode="numeric" maxlength="3" value="${stale(p,m[0])?'':esc(p.t[m[0]].v)}" aria-label="${m[1]} minutes">min</span><a class="link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&origin=${q(has)}&destination=${q(u)}&travelmode=${m[2]}">Check in Google Maps</a></div>`).join(''):'')
+ +`<p class="note" style="margin:14px 0">The map links open in a new tab.</p><button class="pill main" id="done">Done</button>`;
+ $('done').onclick=()=>$('map').close();$('map').showModal()}
+$('mapb').addEventListener('input',e=>{const m=e.target.dataset.m;if(!m||!open)return;setTime(open,m,e.target.value);const c=$(open.id+'-'+m);c.value=open.t[m].v;c.classList.remove('mu');update()});
+$('map').onclick=e=>{if(e.target===$('map'))$('map').close()};
+
+// Builds the plain-text message for a roommate, best score first
+function summary(places){
+ const c=campus(),m=x=>'$'+Math.round(x).toLocaleString('en-CA'),low=x=>x.toLowerCase(),pick=(l,v)=>l.find(o=>o[0]===v)?.[1];
+ const want=CRIT.filter(([k])=>S.w[k]>1).map(([,n])=>low(n)),out=[`Places I'm comparing for ${c[0]} (${c[1]}):`];
+ [...places].sort((a,b)=>(score(b).val??-1)-(score(a).val??-1)).forEach((p,i)=>{
+  const v=score(p).val,k=cost(p),n=Math.max(1,num(p.people)??1),L=[`${i+1}. ${p.addr.trim()||label(p)}${v===null?'':`: ${v}/100, ${low(verdict(v))}`}`],ask=[];
+  if(k){const bits=[p.cover==='room'?`${m(num(p.rent))} rent for one room`:n>1?`${m(num(p.rent))} rent split ${n} ways`:`${m(num(p.rent))} rent`];
+   for(const[f,e,w]of[['power','elec','electricity'],['water','water','water']]){if(!p[f])ask.push(`if ${w} is included`);bits.push(p[f]==='yes'?`${w} included`:`about ${m(k[e])} ${w}`)}
+   L.push(`${m(k.total)} a month${n>1?' each':''}: ${bits.join(', ')}`)}else ask.push('rent');
+  const t=MODES.filter(x=>num(p.t[x[0]].v)!==null&&!stale(p,x[0])).map(x=>`${low(x[1])} ${p.t[x[0]].v} min`);
+  t.length?L.push('To campus: '+t.join(', ')):ask.push('travel time');
+  if(!p.near&&p.nearN!=null)L.push(`Within a 10 min walk: ${p.nearN} of ${NEAR.length} things (${NEAR.map(low).join(', ')})`);
+  if(p.near?.length)L.push('Within a 10 min walk: '+p.near.map(x=>low(NEAR[x])).join(', '));
+  if(p.noise)L.push('Noise: '+low(pick(NOISE,p.noise)));
+  const yes=[],no=[];
+  for(let[f,name,list]of FEAT){const x=p[f];name=low(name).replace(' included','');if(!x)ask.push(name);else if(f==='laundry')x==='none'?no.push('laundry'):yes.push(x==='suite'?'laundry in suite':'shared laundry');else if(f==='furn')yes.push(low(pick(list,x)));else(x==='yes'?yes:no).push(name)}
+  if(yes.length)L.push('Has: '+yes.join(', '));if(no.length)L.push('Does not have: '+no.join(', '));
+  if(ask.length)L.push('Still to find out: '+ask.join(', '));
+  if(web(p.link))L.push('Listing: '+web(p.link));
+  if(p.addr.trim())L.push('Map: https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(where(p.addr.trim())));
+  out.push(L.join('\n'))});
+ const est=places.some(p=>cost(p)&&(p.power!=='yes'||p.water!=='yes'));
+ out.push([want.length?`Scores are out of 100 and based on what matters most to me: ${want.join(', ')}.`:'',est?'Utility amounts are estimates.':'','What do you think?'].filter(Boolean).join(' '));
+ return out.join('\n\n')}
+const chosen=()=>[...$('sendp').querySelectorAll('input:checked')].map(x=>S.places.find(p=>p.id===x.value)).filter(Boolean);
+const write=()=>{const c=chosen();$('msg').value=c.length?summary(c):'';$('copy').disabled=$('native').disabled=!c.length;$('sent').textContent=c.length?'':'Pick at least one place.'};
+$('share').onclick=()=>{
+ $('sendp').innerHTML=S.places.map(p=>`<label><input type="checkbox" id="s-${p.id}" value="${p.id}"${p.addr.trim()||p.rent?' checked':''}><span>${esc(label(p))}</span></label>`).join('');
+ $('native').hidden=!navigator.share;write();$('send').showModal()};
+$('sendp').onchange=write;
+$('copy').onclick=async()=>{const t=$('msg');let ok=false;
+ try{await navigator.clipboard.writeText(t.value);ok=true}catch{t.focus();t.select();try{ok=document.execCommand('copy')}catch{}}
+ $('sent').textContent=ok?'Copied. Paste it into your chat.':'Copying was blocked. The message is selected, so copy it with your keyboard or menu.'};
+// The phone or computer's own share menu. Some places block it, so Copy always stays available
+$('native').onclick=async()=>{try{await navigator.share({title:'Places to live',text:$('msg').value})}catch(e){if(e.name!=='AbortError'){$('native').hidden=true;$('sent').textContent="The share menu isn't available here. Use Copy message instead."}}};
+$('sendx').onclick=()=>$('send').close();
+$('send').onclick=e=>{if(e.target===$('send'))$('send').close()};
+
+// ---- Add from a listing: pasted text becomes the same fields a person would fill in ----
+// readListing() below does it with plain code, on the person's own device. No AI, no server, no key.
+// ---- The reader ----
+// It searches the pasted text for common rental wording and returns {field: {value, quote}}.
+// The quote is the part of the listing that led to the answer. Anything it can't find, or finds two answers for, stays unknown.
+const COUNT={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8};
+const STREET='(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Crescent|Cres|Court|Crt|Ct|Place|Pl|Boulevard|Blvd|Lane|Ln|Way|Trail|Circle|Cir|Terrace|Terr|Parkway|Pkwy)\\b\\.?(?:[ \\t]+(?:North|South|East|West|[NSEW])\\b\\.?)?';
+const NAME="(?:[A-Z][\\w'’.-]*[ \\t]+){1,4}?";
+const PLACES=[/\b(groceries|grocery|supermarket|zehrs|sobeys|freshco|food basics|no frills|walmart|t&t)\b/i,/\b(transit|bus|buses|lrt|ion|grt)\b/i,/\b(pharmacy|pharmacies|drug ?store|shoppers drug mart|shoppers)\b/i,/\b(gym|fitness (centre|center|room))\b/i,/\b(cafes?|coffee|tim hortons|starbucks)\b|\bcafés?/i,/\b(?:parks?|[A-Z]\w+ Park)\b(?!\s+(?:your|st|street|ave|avenue|rd|road|dr|drive|cres)\b)/i];
+function readListing(raw){
+ const out={},notes=[];
+ const set=(k,value,quote)=>{if(!out[k])out[k]={value,quote:String(quote).replace(/\s+/g,' ').trim().slice(0,160)}};
+ // One idea at a time: split at line ends and full stops, but not inside "St. W" or "2.5"
+ const parts=raw.split(/[\n\r;!?•·|]+|(?<!\b(?:St|Ave|Rd|Dr|Blvd|Cres|approx|incl))\.(?=\s|$)/i).map(s=>(s??'').trim()).filter(Boolean);
+ // A yes/no feature. No if the words just before or just after say so
+ const NO_BEFORE=/\b(no|not|without|isn't|doesn't have|does not have|lacks)\s+(?:\w+[ -]){0,2}$/i,NO_AFTER=/^\s*[:(-]?\s*(no\b|none\b|n\/a|(is |are )?not\b)/i;
+ const says=(s,re)=>{const m=re.exec(s);return m?!(NO_BEFORE.test(s.slice(0,m.index))||NO_AFTER.test(s.slice(m.index+m[0].length))):null};
+ const feature=(k,re)=>{const hit=parts.map(s=>[says(s,re),s]).filter(x=>x[0]!==null);
+  if(hit.length&&hit.every(x=>x[0]===hit[0][0]))set(k,hit[0][0]?'yes':'no',hit[0][1])};
+
+ // Rent: dollar amounts that aren't deposits, parking and so on. The lowest one wins
+ const prices=[];
+ for(const s of parts)for(const m of s.matchAll(/\$\s?(\d{1,2}[, ]\d{3}|\d{3,5})(?:\.\d\d)?(?!\d)|\b(\d{1,2},\d{3}|\d{3,5})(?=\s*(?:\$|(?:\/|per |a )\s*(?:mo\b|month)))/gi)){
+  const n=+(m[1]??m[2]).replace(/[, ]/g,''),before=s.slice(0,m.index),after=s.slice(m.index+m[0].length);
+  if(n<250||n>9999)continue;
+  if(/\b(deposit|parking|locker|storage|fees?|hydro|electricity|utilities|internet|save|was|bonus|credit|cash ?back|income)\b[^$,]{0,14}$/i.test(before))continue;
+  if(/^\W*(?:(?:per|a|\/)?\s*(?:month|mo)\W+)?(?:for |in |as )?(?:an? |the )?(?:\w+ )?(deposit|parking|locker|storage|fee|off\b|credit|bonus|cash ?back|sq)/i.test(after)||/^\s*(?:\/|per |a )\s*(week|night|day|year)/i.test(after))continue;
+  prices.push({n,s,near:s.slice(Math.max(0,m.index-25),m.index+m[0].length+45),monthly:/^[^$]{0,30}(month|\bmo\b|monthly|each|\bpp\b|person|room\b)/i.test(after)||/\b(rent|price|asking)\b[^$]{0,15}$/i.test(before)})}
+ const pool=prices.some(p=>p.monthly)?prices.filter(p=>p.monthly):prices;
+ const rent=pool.reduce((a,b)=>!a||b.n<a.n?b:a,null);
+ if(rent){set('rent',rent.n,rent.s);if(new Set(pool.map(p=>p.n)).size>1)notes.push('There are several prices, so this uses the lowest.')}
+
+ // Does that rent cover a room or the whole place?
+ const room=/(?:per|\/|a|each)\s*(?:room|bed(?:room)?|person|student|tenant)\b|\beach\b|\bpp\b/i,whole=/\b(?:entire|whole|full)\s+(?:unit|place|house|home|apartment|townhouse|condo|basement|floor)\b/i;
+ const forRoom=/\b(?:private |furnished |single |master )?(?:bed)?rooms? (?:for rent|available|to rent|for sublet)\b|\b(?:renting|subletting|sublet of|sublease of) (?:out )?(?:a|an|my|one|1) (?:\w+ )?(?:bed)?room\b(?! (?:apartment|unit|condo|house))|\broom in (?:a|an|my|our)\b/i;
+ if(rent&&room.test(rent.near))set('cover','room',rent.s);
+ else{const r=parts.find(s=>forRoom.test(s)&&!/\b([2-9]|two|three|four|five)[ -]?(?:bed)?rooms? (?:for rent|available|to rent)/i.test(s)),w=parts.find(s=>whole.test(s));if(r&&!w)set('cover','room',r);else if(w&&!r)set('cover','unit',w)}
+
+ // People: said outright, else the number of bedrooms
+ const N='(\\d{1,2}|one|two|three|four|five|six|seven|eight)',val=x=>COUNT[x.toLowerCase()]??+x;
+ const find=re=>{for(const s of parts){const m=re.exec(s);if(m)return[val(m[1]),s]}};
+ const mates=find(new RegExp(`\\b${N} (?:other )?(?:room|house)mates\\b`,'i')),inHome=find(new RegExp(`\\bin (?:a|an|my|our) (?:[\\w-]+ ){0,3}?${N}[ -]?(?:bed(?:room)?s?|bdrms?|br)\\b`,'i'));
+ const beds=[];for(const s of parts)for(const m of s.matchAll(new RegExp(`\\b${N}\\s?-?\\s?(?:bed(?:room)?s?|bdrms?|brs?)\\b|\\bbedrooms?\\s*:\\s*${N}\\b|\\b(studio|bachelor)\\b(?! (?:degree|of))`,'gi')))beds.push([m[3]?1:val(m[1]??m[2]),s]);
+ const sizes=new Set(beds.map(b=>b[0]));
+ if(mates)set('people',mates[0]+1,mates[1]);else if(inHome)set('people',...inHome);else if(sizes.size===1&&!/\d\s*(?:,|&|and|or|to|-|\/)\s*\d\s*-?\s*(?:bed|bdrm|br)/i.test(beds[0][1]))set('people',...beds[0]);
+ else if(sizes.size)notes.push('It mentions more than one number of bedrooms, so the number of people is blank.');
+
+ // Building type
+ const kinds=[['walkup',/\b(low[- ]rise|walk[- ]?up)\b/i],['house',/\b(town ?house|town ?home|semi-detached|detached|duplex|triplex|bungalow|basement (?:apartment|unit|suite)|(?<!open |in-)house(?! rules))\b/i],['tower',/\b(high[- ]rise|tower|condo(?:minium)?|(?:[6-9]|[1-4]\d)(?:th|st|nd|rd) floor)\b/i]];
+ for(const[k,re]of kinds){const s=parts.find(s=>re.test(s));if(s){set('type',k,s);break}}
+
+ // Who pays for something. Lists such as "heat, water and hydro included" share the word at their end or start
+ const PAY=/\b(?:not|isn't|aren't) (?:be )?(?:included|covered)|\bexclud(?:ed|es|ing)\b|\bextra\b|\bseparate(?:ly)?\b|\badditional\b|\bplus\b|\+|\b(?:tenants?|you) (?:is |are |will )?(?:pays?|responsible|covers?)|\bpaid by (?:the )?tenants?|\bon top\b|\bexcept\b|\bown (?:hydro|electricity|water)|:\s*no\b|^no\b/i;
+ const FREE=/\binclud(?:ed|es|ing|e)\b|\binclusive\b|\bincl\b|\bcovered\b|\bfree\b|\bin (?:the )?rent\b|\bpaid by (?:the )?landlord|\blandlord pays|:\s*yes\b|^yes\b/i;
+ const LEADS=/\binclusive\b.*:|^(?:.*\b)?(?:except|includes?|including|excludes|excluding|plus|tenants? (?:pays?|(?:is |are )?responsible for)|you pay|landlord pays)\b|^\W*\+|\$[\d, ]+\s*\+|included\s*[:(-]|^(?:yes|no)\b/i;
+ const cue=c=>PAY.test(c)?'no':FREE.test(c)?'yes':null;
+ // "Utilities included" as a heading: read the short lines under it as its list
+ const lines=[];for(let i=0;i<parts.length;i++){let s=parts[i];if(/^(?:utilities|rent) includ(?:ed|es)\s*:?$/i.test(s)){let list='';while(i+1<parts.length&&parts[i+1].length<40&&(!/\b(yes|no)\b/i.test(list)||/\b(yes|no)\b/i.test(parts[i+1]))&&/\b(hydro|electricity|heat|water|gas|internet|wi-?fi)\b/i.test(parts[i+1]))list+=(list?', ':'')+parts[++i];if(list){lines.push([(/\b(yes|no)\b/i.test(list)?'':'Includes ')+list,s+' '+list]);continue}}lines.push([s,s])}
+ const who=re=>{const got=[];for(const[s,q]of lines){
+  const c=s.split(/,(?!\d{3})|\band\b|&|\bbut\b|\)|(?=\bexcept\b)/i).map(x=>x.trim()).filter(Boolean);
+  c.forEach((x,i)=>{if(!re.test(x))return;let a=cue(x);
+   if(!a)for(let j=i-1;j>=0;j--){const b=cue(c[j]);if(b){if(LEADS.test(c[j]))a=b;break}}
+   if(!a)for(let j=i+1;j<c.length;j++){const b=cue(c[j]);if(b){if(!LEADS.test(c[j]))a=b;break}}
+   if(a)got.push([a,q])})}
+  return got.length&&got.every(g=>g[0]===got[0][0])?got[0]:null};
+ // "Utilities" alone covers both, unless the listing goes on to name which ones
+ const all=/\butilities\b(?! included\s*[:(-])|\ball[- ]inclusive\b|\bincludes everything\b|\beverything (?:is )?included\b/i,some=parts.some(s=>/\b(some|most|partial|certain|other)\b.{0,12}\butilities|utilities (?:partially|except)/i.test(s));
+ const both=some?null:who(all);
+ for(const[k,re]of[['power',/\b(hydro|electricity|electric(?! (?:stove|range|heat|fireplace|car|vehicle|baseboard)))\b/i],['water',/(?<!hot )\bwater\b(?! (?:heater|tank|view|front|softener|damage))/i]]){const a=who(re)??both;if(a)set(k,...a)}
+ const net=who(/\b(internet|wi-?fi)\b/i);if(net)set('net',...net);
+
+ // Laundry
+ const suite=/\b(?:in[- ]?(?:suite|unit)|ensuite|en-suite|private|own) (?:laundry|washer)|\blaundry\W*(?:is |located )?(?:in[- ]?(?:the )?(?:suite|unit)|ensuite|en-suite)|\bwasher\s*(?:and|&|\/)\s*dryer (?:in|inside) (?:the |your )?(?:unit|suite)/i;
+ const shared=/\b(?:shared|common|coin|card|on-?site|on site|communal)[- \w]{0,14}laundry|\blaundry (?:room|facilit|in (?:the )?(?:building|basement)|on (?:every|each|the|main|site))|\blaundry\W*(?:is )?(?:shared|on-?site|coin|in (?:the )?building)/i;
+ const inS=parts.find(s=>says(s,suite)),sh=parts.find(s=>says(s,shared)),noL=parts.find(s=>says(s,/\blaundry\b/i)===false&&!suite.test(s));
+ if(inS&&!sh)set('laundry','suite',inS);else if(sh&&!inS)set('laundry','shared',sh);else if(noL&&!inS)set('laundry','none',noL);
+
+ feature('dish',/\bdish ?washer\b/i);
+ feature('ac',/\b[aA]ir[- ]?[cC]ondition(?:ing|ed|er)?\b|\b[cC]entral [aA]ir\b|\b[aA]\/[cC]\b|\bAC\b/);
+ const furn=parts.filter(s=>/\b(?:un)?furnished\b/i.test(s)&&!/\b(?:semi|partial(?:ly)?|partly|or|can be|optional(?:ly)?|available)\W+(?:un)?furnished|furnished (?:or|optional)|furnished basement/i.test(s)).map(s=>[/\bunfurnished\b/i.test(s)?'no':says(s,/\bfurnished\b/i)?'yes':'no',s]);
+ if(furn.length&&furn.every(f=>f[0]===furn[0][0]))set('furn',...furn[0]);
+
+ // Noise, only when it describes the place and not the tenant
+ const loud=parts.find(s=>says(s,/\b(noisy|loud)\b/i)),lively=parts.find(s=>/\b(lively|vibrant|bustling)\b/i.test(s)),quiet=parts.find(s=>says(s,/\bquiet\b(?! (?:hours|tenants?|students?|person|people|individual|professional|and (?:clean|respectful|responsible)))/i));
+ if([loud,lively,quiet].filter(Boolean).length===1)set('noise',loud?'loud':lively?'lively':'quiet',loud||lively||quiet);
+
+ // Nearby: needs a word for close, and skips driving times and walks over 10 minutes
+ const near=[],nq=[];
+ for(const s of parts){
+  if(!/\b(near|nearby|close|walk|walking|steps?|min|mins|minutes?|next to|next door|across|around the corner|blocks?|on[- ]site|in (?:the )?building|amenities)\b/i.test(s))continue;
+  let far=false; // a time or "drive" counts for what follows it, until the next one
+  for(const c of s.split(/,|;|\band\b(?=.*\d)/i)){const t=/(\d+)\s*-?\s*min/i.exec(c),drive=/\bdriv(?:e|ing)\b/i.test(c);if(t||drive)far=drive||+t[1]>10;
+   if(!far)PLACES.forEach((re,i)=>{if(says(c,re)&&!near.includes(i)){near.push(i);nq.push(c)}})}}
+ if(near.length)set('near',near.sort(),nq[0]);
+
+ // Address: a number and street, else a corner. Skips "close to 200 University Ave W"
+ const city=[...new Set((raw.match(/\b(Waterloo|Kitchener|Cambridge)\b(?! (?:Park|St|Street|Region|University|Road|Rd|Ave))/g)||[]))],bad=/\b(Bed|Bedrooms?|Bath|Bathrooms?|Min|Mins|Minutes?|Months?|Rooms?|Unit|Floor|Storey|Apartment|Available|Walk|Bdrm|Br)\b/i;
+ const tail='(?:,?[ \\t]*(?:Unit|Apt|Suite|#)[ \\t.]*#?\\w+)?(?:,?[ \\t]*(?:Waterloo|Kitchener|Cambridge)\\b)?';
+ const look=re=>{const a=[];let m;while((m=re.exec(raw))){if(bad.test(m[0].replace(/,?[ \t]*(?:Unit|Apt|Suite|#)[\s.]*#?\w+/,''))){re.lastIndex=m.index+1;continue}a.push([m[0].trim(),/\b(near|close to|from|to|by|minutes?|walk|across from|next to)\W+(?:\w+\W+){0,3}$/i.test(raw.slice(Math.max(0,m.index-40),m.index))])}return a.find(x=>!x[1])?.[0].replace(/\.$/,'')};
+ const addr=look(new RegExp(`\\b(?:\\d{1,4}[A-Za-z]?[ \\t]*-[ \\t]*)?\\d{1,5}[A-Za-z]?[ \\t]+${NAME}${STREET}${tail}`,'g'))??look(new RegExp(`\\b${NAME}(?:${STREET}[ \\t]*)?(?:&|and|at|\\/)[ \\t]*${NAME}${STREET}${tail}`,'g'));
+ if(addr)set('addr',/Waterloo|Kitchener|Cambridge/.test(addr.split(',').pop())||city.length!==1?addr:`${addr}, ${city[0]}`,addr);
+ if(notes.length)out.note={value:notes.join(' '),quote:''};
+ return out}
+// ---- End of the reader ----
+const LIMIT=20000;
+const READ=[['addr','Address'],['type','Building',TYPES],['rent','Listed rent'],['cover','Rent covers',COVER],['people','People, including you'],['power','Electricity',INC],['water','Water',INC],['near','Nearby'],['noise','Noise',NOISE],...FEAT];
+// Keep only values the page understands. Anything else becomes unknown
+function clean(k,v){
+ if(v===null||v===undefined)return k==='near'?null:'';
+ if(k==='near'){const a=Array.isArray(v)?[...new Set(v.map(Number))].filter(i=>NEAR[i]):[];return a.length?a:null}
+ if(k==='rent'||k==='people'){const n=typeof v==='number'?v:num(v);return n>0&&n<(k==='rent'?100000:21)?String(Math.round(n)):''}
+ if(k==='addr')return typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,160):'';
+ const list=READ.find(f=>f[0]===k)[2];return list.some(o=>o[0]===v)?v:''}
+const flat=t=>String(t??'').toLowerCase().replace(/[^\p{L}\p{N}$]+/gu,' ').trim();
+const stage=c=>{$('paste').hidden=c;$('check').hidden=!c;$('doread').hidden=$('byhand').hidden=c;$('doadd').hidden=$('reback').hidden=!c};
+document.addEventListener('click',e=>{if(!e.target.closest('.fromlist'))return;stage(false);$('rstat').textContent='';$('ltext').value=$('llink').value='';$('read').showModal();$('ltext').focus()});
+$('rclose').onclick=()=>$('read').close();
+$('reback').onclick=()=>{stage(false);$('rstat').textContent=''};
+$('byhand').onclick=()=>{$('rstat').textContent='';review(null,'')};
+$('doread').onclick=()=>{
+ const raw=$('ltext').value.trim(),say=t=>{$('rstat').textContent=t};
+ if(web(raw)&&!/\s/.test(raw)){$('llink').value=raw;$('ltext').value='';return say("That's a link, and this page can't open it. I saved it below. Paste the listing's text here too.")}
+ if(raw.length<40)return say('Paste a bit more of the listing first.');
+ try{review(readListing(raw.slice(0,LIMIT)),raw);say(raw.length>LIMIT?'The text was long, so only the first part was read.':'')}
+ catch{say("That didn't work. Choose Fill it in myself.")}};
+function review(got,raw){
+ const text=flat(raw),hand=!got;got??={};let n=0;
+ $('found').innerHTML=READ.map(([k,name,list])=>{
+  const v=clean(k,got[k]?.value),q=typeof got[k]?.quote==='string'?got[k].quote.trim().slice(0,200):'',has=k==='near'?!!v:v!=='';if(has)n++;
+  // The quote has to really be in the pasted text, or the person is told to check it
+  const why=hand?'':!has?'Not in the listing':q&&flat(q)&&text.includes(flat(q))?`“${esc(q)}”`:"Check this one. I couldn't match it to the listing's words.";
+  const ctl=k==='near'?`<div class="near" role="group" aria-label="Nearby">${NEAR.map((x,i)=>`<label><input type="checkbox" id="f-near${i}" value="${i}"${v?.includes(i)?' checked':''}><span>${x}</span></label>`).join('')}</div>`
+   :list?`<select id="f-${k}">${k==='type'||k==='cover'?list.map(o=>`<option value="${o[0]}"${o[0]===v?' selected':''}>${o[1]}</option>`).join(''):opts(list,v)}</select>`
+   :`<input id="f-${k}" value="${esc(v)}"${k==='addr'?'':' inputmode="numeric"'} placeholder="Not sure">`;
+  return`<div><label${k==='near'?'':` for="f-${k}"`}><b>${name}</b></label>${ctl}<p class="small">${why}${!hand&&!has&&(k==='type'||k==='cover')?', so choose one':''}</p></div>`}).join('');
+ const note=typeof got.note?.value==='string'?' '+got.note.value.slice(0,300):'';
+ $('cnote').textContent=hand?'Fill in what you know and leave the rest. Blanks are skipped in the score.':`Found ${n} of ${READ.length} details. Check them against the listing and fix anything wrong.${note}`;
+ stage(true);$('read').scrollTop=0}
+$('doadd').onclick=()=>{
+ const empty=S.places.find(p=>!p.addr.trim()&&!p.rent);
+ if(!empty&&S.places.length>=MAX)return $('rstat').textContent=`You can compare ${MAX} places at once. Remove one first.`;
+ keepUndo();const p=blank();
+ for(const[k]of READ)if(k!=='near')p[k]=$('f-'+k).value.trim();
+ const near=[...$('found').querySelectorAll('.near input:checked')].map(x=>+x.value);p.near=near.length?near:null;p.link=web($('llink').value.trim());
+ if(empty)S.places[S.places.indexOf(empty)]=p;else S.places.push(p);
+ $('read').close();render();const a=$(p.id+'-addr');a.scrollIntoView({block:'center',inline:'center'});a.focus({preventScroll:true})};
+
+const sc=$('scroller'),sync=()=>{$('stickin').scrollLeft=sc.scrollLeft};sc.addEventListener('scroll',sync,{passive:true});
+const onScroll=()=>{const g=$('grid').querySelector('.gauge strong'),b=$('grid').getBoundingClientRect();const on=!!g&&g.getBoundingClientRect().bottom<0&&b.bottom>120;$('stick').classList.toggle('on',on);if(on)sync()};
+addEventListener('scroll',onScroll,{passive:true});
+
+// ---- Starting Python ----
+const PY='https://cdn.jsdelivr.net/pyodide/v314.0.8/full/',PYPI='https://files.pythonhosted.org/packages/';
+const WHEELS=[PYPI+'c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl',PYPI+'c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl'];
+// Runs the notebook's cells in order, exactly as written, then answers the page's questions with its functions
+const BRIDGE=`
+import json
+from openpyxl import load_workbook as _open
+
+_nb = {"__name__": "__main__"}
+
+def _start(notebook):
+    for number, cell in enumerate(json.loads(notebook)["cells"], start=1):
+        code = "".join(cell["source"])
+        if cell["cell_type"] != "code" or "matplotlib" in code:
+            continue   # the page draws its own charts
+        try:
+            exec(compile(code, f"cell {number}", "exec"), _nb)
+        except Exception as error:
+            raise RuntimeError(f"Notebook cell {number}: {type(error).__name__}: {error}")
+    for name in ("cost", "points", "score", "settings", "importance", "places"):
+        if name not in _nb:
+            raise RuntimeError(f"The notebook has no {name}")
+    return json.dumps({"settings": _nb["settings"], "importance": _nb["importance"], "places": _nb["places"],
+                       "campus": _open("housing.xlsx", data_only=True).worksheets[0]["B1"].value})
+
+def _ask(question):
+    q = json.loads(question)
+    _nb["settings"].update(q["settings"])
+    _nb["importance"].update(q["importance"])
+    place, cost = q["place"], _nb["cost"]
+    monthly = None
+    if place["rent"] is not None:
+        inc = "Included"
+        monthly = {"total": cost(place),
+                   "share": cost({**place, "electricity": inc, "water": inc}),
+                   "elec": cost({**place, "water": inc}) - cost({**place, "electricity": inc, "water": inc}),
+                   "water": cost({**place, "electricity": inc}) - cost({**place, "electricity": inc, "water": inc})}
+    if q["settings"]["target"] is None:
+        place = {**place, "rent": None}   # no target yet, so price can't be scored
+    return json.dumps({"cost": monthly, "score": _nb["score"](place),
+                       "points": {thing: _nb["points"](place, thing) for thing in _nb["importance"]}})
+`;
+function failed(title,e){console.error(e);document.body.classList.add('waiting');$('boot').hidden=false;$('track').hidden=true;$('again').hidden=false;
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ $('boott').textContent=title;$('bootp').textContent="There are no scores to show, because this page doesn't have a backup way to work them out.";
+ $('why').hidden=false;$('why').textContent='What went wrong: '+String(e?.message||e).trim().split('\n').pop().replace(/^RuntimeError: /,'').slice(0,300)}
+$('again').onclick=()=>location.reload();
+const step=(t,n)=>{$('boott').textContent=t;$('fillbar').style.width=n+'%'};
+const grab=async(f,how)=>{let r;try{r=await fetch(f,{cache:'no-cache'})}catch{throw Error(location.protocol==='file:'?'This page has to be opened from its web address, not by double-clicking the file.':`${f} couldn't be downloaded.`)}
+ if(!r.ok)throw Error(r.status===404?`${f} isn't in the same folder as this page. Check the file name.`:`${f} couldn't be downloaded (${r.status}).`);return r[how]()};
+(async()=>{
+ const slow=setTimeout(()=>{$('bootp').textContent="Still loading. Python is about 6 MB, so a slow connection can take a minute."},12000);
+ try{
+  step('Starting the Python scoring',8);
+  const files=Promise.all([grab('housing_score.ipynb','text'),grab('housing.xlsx','arrayBuffer')]);files.catch(()=>{});
+  let py;try{const{loadPyodide}=await import(PY+'pyodide.mjs');step('Starting the Python scoring',30);py=await loadPyodide({indexURL:PY,stdout:t=>console.log(t),stderr:t=>console.log(t)})}
+  catch(e){console.error(e);await files;throw Error("Python couldn't be downloaded. Check your connection, or try another browser.")}
+  const[notebook,workbook]=await files;
+  step('Opening the Excel workbook',70);await py.loadPackage(WHEELS,{messageCallback(){},errorCallback:t=>console.error(t)});
+  py.FS.writeFile('housing.xlsx',new Uint8Array(workbook));
+  step('Running the notebook',88);py.runPython(BRIDGE);
+  const start=py.globals.get('_start');book=JSON.parse(start(notebook));askPython=py.globals.get('_ask');
+  if(!book.places.length)throw Error('The workbook has no places in row 12.');
+  let saved;try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
+  S=okState(saved)?saved:sample();all();
+  step('Ready',100);$('boot').hidden=true;document.body.classList.remove('waiting')
+ }catch(e){failed("The Python scoring didn't load",e)}finally{clearTimeout(slow)}})();
+}
+</script></body></html>
